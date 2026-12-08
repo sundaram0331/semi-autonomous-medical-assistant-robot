@@ -1,0 +1,159 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="medbot_01">
+  <xacro:property name="chassis_length" value="0.46" />
+  <xacro:property name="chassis_width" value="0.34" />
+  <xacro:property name="chassis_height" value="0.18" />
+  <xacro:property name="wheel_radius" value="0.065" />
+  <xacro:property name="wheel_width" value="0.04" />
+  <xacro:property name="wheelbase" value="0.34" />
+
+  <link name="base_footprint" />
+
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint" />
+    <child link="base_link" />
+    <origin xyz="0 0 ${wheel_radius + chassis_height/2.0}" rpy="0 0 0" />
+  </joint>
+
+  <link name="base_link">
+    <visual>
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${chassis_height}" />
+      </geometry>
+      <material name="hospital_white">
+        <color rgba="0.92 0.95 0.98 1.0" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${chassis_height}" />
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="8.5" />
+      <inertia ixx="0.15" ixy="0" ixz="0" iyy="0.22" iyz="0" izz="0.25" />
+    </inertial>
+  </link>
+
+  <!-- Medicine Dispenser Bay mounted atop chassis -->
+  <link name="dispenser_bay_link">
+    <visual>
+      <geometry>
+        <box size="0.32 0.28 0.24" />
+      </geometry>
+      <material name="medical_teal">
+        <color rgba="0.08 0.56 0.62 1.0" />
+      </material>
+    </visual>
+  </link>
+
+  <joint name="dispenser_bay_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="dispenser_bay_link" />
+    <origin xyz="-0.03 0 ${chassis_height/2.0 + 0.12}" rpy="0 0 0" />
+  </joint>
+
+  <!-- Left & Right Drive Wheels -->
+  <xacro:macro name="drive_wheel" params="name y_offset">
+    <link name="${name}_wheel_link">
+      <visual>
+        <origin rpy="1.5708 0 0" />
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}" />
+        </geometry>
+        <material name="wheel_dark">
+          <color rgba="0.15 0.17 0.20 1.0" />
+        </material>
+      </visual>
+      <collision>
+        <origin rpy="1.5708 0 0" />
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}" />
+        </geometry>
+      </collision>
+      <inertial>
+        <mass value="0.6" />
+        <inertia ixx="0.002" ixy="0" ixz="0" iyy="0.002" iyz="0" izz="0.002" />
+      </inertial>
+    </link>
+    <joint name="${name}_wheel_joint" type="continuous">
+      <parent link="base_link" />
+      <child link="${name}_wheel_link" />
+      <origin xyz="0 ${y_offset} -${chassis_height/2.0}" rpy="0 0 0" />
+      <axis xyz="0 1 0" />
+    </joint>
+  </xacro:macro>
+
+  <xacro:drive_wheel name="left" y_offset="${wheelbase/2.0}" />
+  <xacro:drive_wheel name="right" y_offset="-${wheelbase/2.0}" />
+
+  <!-- 2D LiDAR for SLAM & Obstacle Avoidance -->
+  <link name="laser_link">
+    <visual>
+      <geometry>
+        <cylinder radius="0.045" length="0.05" />
+      </geometry>
+      <material name="lidar_black">
+        <color rgba="0.1 0.1 0.1 1.0" />
+      </material>
+    </visual>
+  </link>
+
+  <joint name="laser_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="laser_link" />
+    <origin xyz="0.16 0 ${chassis_height/2.0 + 0.03}" rpy="0 0 0" />
+  </joint>
+
+  <!-- Front RGB Camera for Patient Facial Recognition -->
+  <link name="camera_link">
+    <visual>
+      <geometry>
+        <box size="0.04 0.09 0.04" />
+      </geometry>
+    </visual>
+  </link>
+
+  <joint name="camera_joint" type="fixed">
+    <parent link="dispenser_bay_link" />
+    <child link="camera_link" />
+    <origin xyz="0.17 0 0.08" rpy="0 0 0" />
+  </joint>
+
+  <!-- Gazebo Differential Drive + Laser + Camera Plugins -->
+  <gazebo>
+    <plugin name="differential_drive_controller" filename="libgazebo_ros_diff_drive.so">
+      <leftJoint>left_wheel_joint</leftJoint>
+      <rightJoint>right_wheel_joint</rightJoint>
+      <wheelSeparation>${wheelbase}</wheelSeparation>
+      <wheelDiameter>${2.0 * wheel_radius}</wheelDiameter>
+      <commandTopic>/cmd_vel</commandTopic>
+      <odometryTopic>/odom</odometryTopic>
+      <odometryFrame>odom</odometryFrame>
+      <robotBaseFrame>base_footprint</robotBaseFrame>
+    </plugin>
+  </gazebo>
+
+  <gazebo reference="laser_link">
+    <sensor type="ray" name="rplidar_sensor">
+      <update_rate>10</update_rate>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>72</samples>
+            <min_angle>-3.14159</min_angle>
+            <max_angle>3.14159</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.12</min>
+          <max>6.0</max>
+        </range>
+      </ray>
+      <plugin name="gazebo_ros_laser" filename="libgazebo_ros_laser.so">
+        <topicName>/scan</topicName>
+        <frameName>laser_link</frameName>
+      </plugin>
+    </sensor>
+  </gazebo>
+</robot>

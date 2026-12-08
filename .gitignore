@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.venv/
+venv/
+ENV/
+
+# ROS / Catkin
+ros_ws/build/
+ros_ws/devel/
+ros_ws/logs/
+*.bag
+*.orig
+
+# Runtime data & generated logs
+data/
+*.log
+
+# IDE / OS
+.DS_Store
+.vscode/
+.idea/
+*.swp

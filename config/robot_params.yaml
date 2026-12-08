@@ -1,0 +1,56 @@
+robot:
+  name: "medbot_01"
+  home_waypoint: "nurse_station"
+  wheelbase_m: 0.34
+  wheel_radius_m: 0.065
+  robot_radius_m: 0.22
+  inflation_radius_m: 0.25
+  max_linear_vel_mps: 0.60
+  max_angular_vel_rps: 1.40
+  goal_tolerance_m: 0.22
+  yaw_tolerance_rad: 0.25
+
+navigation:
+  control_rate_hz: 15.0
+  obstacle_stop_dist_m: 0.40
+  obstacle_slow_dist_m: 0.85
+  lidar_num_beams: 72
+  lidar_max_range_m: 6.0
+
+hardware:
+  use_mock_hardware: true
+  serial_port: "/dev/ttyUSB0"
+  serial_baudrate: 115200
+  l298n_pins:
+    ena: 18
+    in1: 23
+    in2: 24
+    enb: 19
+    in3: 27
+    in4: 22
+
+vision:
+  confidence_threshold: 0.72
+  camera_index: 0
+  frame_width: 320
+  frame_height: 240
+  face_db_dir: "data/face_db"
+
+vitals:
+  window_size: 5
+  hypothermia_temp_c: 35.0
+  fever_temp_c: 37.8
+  high_fever_temp_c: 39.2
+  bradycardia_bpm: 50.0
+  tachycardia_bpm: 110.0
+  critical_hr_bpm: 135.0
+  low_spo2_pct: 92.0
+
+dispenser:
+  num_slots: 4
+  confirmation_timeout_s: 30.0
+  slot_servo_angles:
+    slot_1: 30
+    slot_2: 75
+    slot_3: 120
+    slot_4: 165

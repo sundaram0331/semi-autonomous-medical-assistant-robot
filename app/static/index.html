@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedBot-01 | ROS Semi-Autonomous Medical Assistant</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #121c2e;
+      --border: #23324d;
+      --text: #e6eef8;
+      --muted: #93a6c4;
+      --accent: #22d3ee;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --crit: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 12px 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .title h1 { margin: 0; font-size: 18px; }
+    .title small { color: var(--muted); }
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 13px;
+      background: #1a2942;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 1024px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0 0 10px 0;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+    canvas {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #070d17;
+      cursor: crosshair;
+      display: block;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+    select, button, input[type="file"] {
+      background: #19263d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 11px;
+      font-size: 13px;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { background: #0e7490; border-color: #22d3ee; }
+    button.ok { background: #15803d; border-color: #22c55e; }
+    button.warn { background: #b45309; border-color: #f59e0b; }
+    button.crit { background: #b91c1c; border-color: #ef4444; }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+    .metric {
+      background: #0e1626;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .metric .label { font-size: 11px; color: var(--muted); }
+    .metric .value { font-size: 18px; font-weight: 700; margin-top: 2px; }
+    .slots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .slot {
+      background: #0e1626;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    .slot.unlocked { border-color: var(--ok); }
+    .log-list {
+      max-height: 155px;
+      overflow-y: auto;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .alert-item {
+      padding: 7px 9px;
+      border-radius: 6px;
+      background: #1a1824;
+      border-left: 3px solid var(--warn);
+    }
+    .alert-item.CRITICAL { border-left-color: var(--crit); background: #26141a; }
+    .muted { color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">
+      <h1>MedBot-01 — ROS Semi-Autonomous Medical Assistant</h1>
+      <small id="statusMsg">Connecting to ROS master coordinator...</small>
+    </div>
+    <div class="row" style="margin:0;">
+      <span class="badge" id="missionState">IDLE</span>
+      <button class="crit" onclick="toggleEstop(true)">E-STOP</button>
+      <button onclick="toggleEstop(false)">Resume</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Hospital Navigation Map, A* Path &amp; 2D LiDAR (Click Map to Place Obstacle)</h2>
+        <canvas id="mapCanvas" width="768" height="512"></canvas>
+        <div class="row" style="margin-top:8px; margin-bottom:0;">
+          <span class="muted" id="poseInfo">Pose: x=0.00m, y=0.00m, yaw=0.00 rad</span>
+          <span class="muted" id="pwmInfo">L298N PWM: L=0, R=0</span>
+          <button onclick="clearObstacles()">Clear Dynamic Obstacles</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Medicine Dispenser Compartments &amp; Delivery Audit</h2>
+        <div class="slots" id="slotsGrid"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>1. Mobile App Task Dispatch</h2>
+        <div class="row">
+          <select id="patientSelect"></select>
+          <button class="primary" onclick="dispatchDelivery()">Send Delivery</button>
+        </div>
+        <div class="row" style="margin-bottom:0;">
+          <button class="ok" onclick="confirmDelivery()">Confirm Medicine Pickup</button>
+          <button onclick="restockAll()">Restock Trays</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Patient Facial Recognition (OpenCV)</h2>
+        <div class="row">
+          <button class="primary" onclick="verifyFace('expected')">Scan Expected Patient</button>
+          <button class="warn" onclick="verifyFace('IMPOSTOR_99')">Test Unknown Impostor</button>
+        </div>
+        <div class="row">
+          <input type="file" id="faceUpload" accept="image/*" onchange="uploadFaceImage(event)" />
+        </div>
+        <div class="muted" id="faceResult">No facial verification run yet.</div>
+      </div>
+
+      <div class="card">
+        <h2>3. IoT Vitals Sensors (MLX90614 Temp + Pulse HR/SpO2)</h2>
+        <div class="metrics">
+          <div class="metric">
+            <div class="label">IR Temperature</div>
+            <div class="value" id="tempVal">-- &deg;C</div>
+          </div>
+          <div class="metric">
+            <div class="label">Heart Rate</div>
+            <div class="value" id="hrVal">-- BPM</div>
+          </div>
+          <div class="metric">
+            <div class="label">SpO2</div>
+            <div class="value" id="spo2Val">-- %</div>
+          </div>
+        </div>
+        <div class="row" style="margin-bottom:0;">
+          <button onclick="setVitalsScenario('normal')">Normal</button>
+          <button class="warn" onclick="setVitalsScenario('fever')">Simulate Fever</button>
+          <button class="warn" onclick="setVitalsScenario('tachycardia')">Simulate Tachycardia</button>
+          <button class="crit" onclick="setVitalsScenario('critical')">Critical Vitals</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>4. Hospital Staff Alerts</h2>
+        <div class="log-list" id="alertsList">
+          <div class="muted">No active alerts.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let latestState = null;
+
+    async function postJson(url, body) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      return res.json();
+    }
+
+    function selectedPatientId() {
+      return document.getElementById("patientSelect").value || "P101";
+    }
+
+    async function dispatchDelivery() {
+      await postJson("/api/tasks", { patient_id: selectedPatientId(), requested_by: "nurse_web_app" });
+    }
+
+    async function confirmDelivery() {
+      await postJson("/api/confirm-delivery", { confirmed_by: "patient_mobile_app" });
+    }
+
+    async function restockAll() {
+      for (const s of ["slot_1", "slot_2", "slot_3", "slot_4"]) {
+        await postJson("/api/dispenser/restock", { slot_id: s, quantity: 3 });
+      }
+    }
+
+    async function verifyFace(mode) {
+      const target = mode === "expected"
+        ? (latestState?.mission?.active_task?.patient_id || selectedPatientId())
+        : mode;
+      await postJson("/api/verify-face", { simulated_face_id: target });
+    }
+
+    function uploadFaceImage(evt) {
+      const file = evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        await postJson("/api/verify-face", { image_b64: reader.result });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function setVitalsScenario(scenario) {
+      const pid = latestState?.mission?.active_task?.patient_id || selectedPatientId();
+      await postJson("/api/vitals/scenario", { patient_id: pid, scenario, sample_now: true });
+    }
+
+    async function toggleEstop(active) {
+      await postJson("/api/emergency-stop", { active });
+    }
+
+    async function clearObstacles() {
+      await postJson("/api/obstacle", { action: "clear" });
+    }
+
+    document.getElementById("mapCanvas").addEventListener("click", async (evt) => {
+      if (!latestState) return;
+      const canvas = evt.target;
+      const rect = canvas.getBoundingClientRect();
+      const px = ((evt.clientX - rect.left) / rect.width) * canvas.width;
+      const py = ((evt.clientY - rect.top) / rect.height) * canvas.height;
+      const map = latestState.map;
+      const worldW = map.width * map.resolution_m;
+      const worldH = map.height * map.resolution_m;
+      const wx = (px / canvas.width) * worldW;
+      const wy = worldH - (py / canvas.height) * worldH;
+      await postJson("/api/obstacle", { action: "add", x: wx, y: wy, radius_m: 0.28 });
+    });
+
+    function drawMap(state) {
+      const canvas = document.getElementById("mapCanvas");
+      const ctx = canvas.getContext("2d");
+      const map = state.map;
+      const cellPxX = canvas.width / map.width;
+      const cellPxY = canvas.height / map.height;
+      const worldW = map.width * map.resolution_m;
+      const worldH = map.height * map.resolution_m;
+      const toPx = (wx, wy) => [(wx / worldW) * canvas.width, canvas.height - (wy / worldH) * canvas.height];
+
+      ctx.fillStyle = "#0b1322";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let r = 0; r < map.height; r++) {
+        for (let c = 0; c < map.width; c++) {
+          if (map.grid[r][c] === 1) {
+            const yTop = canvas.height - (r + 1) * cellPxY;
+            ctx.fillStyle = "#334155";
+            ctx.fillRect(c * cellPxX, yTop, cellPxX + 0.5, cellPxY + 0.5);
+          }
+        }
+      }
+
+      for (const [r, c] of map.dynamic_obstacles || []) {
+        const yTop = canvas.height - (r + 1) * cellPxY;
+        ctx.fillStyle = "#f97316";
+        ctx.fillRect(c * cellPxX, yTop, cellPxX, cellPxY);
+      }
+
+      // Draw waypoints
+      for (const [name, wp] of Object.entries(map.waypoints)) {
+        const [px, py] = toPx(wp.x, wp.y);
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(px, py, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = "11px sans-serif";
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fillText(name.replace("_", " ").toUpperCase(), px - 28, py - 9);
+      }
+
+      // Planned A* path
+      const path = state.planned_path || [];
+      if (path.length > 0) {
+        ctx.strokeStyle = "#22d3ee";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        path.forEach(([wx, wy], i) => {
+          const [px, py] = toPx(wx, wy);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+      }
+
+      // Robot pose & LiDAR beams
+      const pose = state.mission.pose;
+      const [rx, ry] = toPx(pose.x, pose.y);
+      const ranges = state.scan_ranges || [];
+      if (ranges.length > 0) {
+        ctx.strokeStyle = "rgba(34, 211, 238, 0.14)";
+        ctx.lineWidth = 1;
+        const inc = (Math.PI * 2) / ranges.length;
+        ranges.forEach((rng, i) => {
+          const ang = pose.yaw - Math.PI + i * inc;
+          const [hx, hy] = toPx(pose.x + rng * Math.cos(ang), pose.y + rng * Math.sin(ang));
+          ctx.beginPath();
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(hx, hy);
+          ctx.stroke();
+        });
+      }
+
+      ctx.save();
+      ctx.translate(rx, ry);
+      ctx.rotate(-pose.yaw);
+      ctx.fillStyle = "#22c55e";
+      ctx.beginPath();
+      ctx.arc(0, 0, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(13, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderUI(state) {
+      latestState = state;
+      const select = document.getElementById("patientSelect");
+      if (select.options.length === 0) {
+        for (const p of Object.values(state.patients)) {
+          const opt = document.createElement("option");
+          opt.value = p.patient_id;
+          opt.textContent = `${p.patient_id} — ${p.name} (${p.ward.toUpperCase()} | ${p.medicine})`;
+          select.appendChild(opt);
+        }
+      }
+
+      const m = state.mission;
+      document.getElementById("missionState").textContent = m.state;
+      document.getElementById("statusMsg").textContent = m.status_message;
+      document.getElementById("poseInfo").textContent =
+        `Pose: x=${m.pose.x.toFixed(2)}m, y=${m.pose.y.toFixed(2)}m, yaw=${m.pose.yaw.toFixed(2)} rad`;
+
+      const pwm = state.motor_pwm || {};
+      document.getElementById("pwmInfo").textContent =
+        `L298N PWM: L=${pwm.left_pwm ?? 0} (${pwm.left_dir ?? "STOP"}), R=${pwm.right_pwm ?? 0} (${pwm.right_dir ?? "STOP"})`;
+
+      if (m.last_identity) {
+        document.getElementById("faceResult").textContent =
+          `${m.last_identity.matched ? "VERIFIED" : "REJECTED"} — ${m.last_identity.message} [${m.last_identity.method}]`;
+      }
+
+      if (m.last_vitals) {
+        document.getElementById("tempVal").textContent = `${m.last_vitals.smoothed_temp_c.toFixed(1)} °C`;
+        document.getElementById("hrVal").textContent = `${m.last_vitals.smoothed_hr_bpm.toFixed(0)} BPM`;
+        document.getElementById("spo2Val").textContent = `${m.last_vitals.smoothed_spo2_pct.toFixed(1)} %`;
+      }
+
+      const slotsGrid = document.getElementById("slotsGrid");
+      slotsGrid.innerHTML = "";
+      for (const slot of Object.values(m.dispenser_slots)) {
+        const div = document.createElement("div");
+        div.className = `slot ${slot.unlocked ? "unlocked" : ""}`;
+        div.innerHTML = `
+          <strong>${slot.slot_id.toUpperCase()}</strong> (${slot.unlocked ? "UNLOCKED" : "LOCKED"})<br/>
+          <span>${slot.medicine_name || "Unassigned"} &bull; Patient: ${slot.assigned_patient_id || "-"}</span><br/>
+          <span class="muted">Qty: ${slot.quantity_remaining} &bull; Servo: ${slot.servo_angle_deg}&deg;</span>
+        `;
+        slotsGrid.appendChild(div);
+      }
+
+      const alertsList = document.getElementById("alertsList");
+      if (m.alerts.length === 0) {
+        alertsList.innerHTML = '<div class="muted">No active alerts.</div>';
+      } else {
+        alertsList.innerHTML = m.alerts.slice().reverse().map(a =>
+          `<div class="alert-item ${a.severity}"><strong>[${a.severity}] ${a.category}</strong><br/>${a.message}</div>`
+        ).join("");
+      }
+
+      drawMap(state);
+    }
+
+    function connectWs() {
+      const proto = location.protocol === "https:" ? "wss" : "ws";
+      const ws = new WebSocket(`${proto}://${location.host}/ws`);
+      ws.onmessage = (evt) => renderUI(JSON.parse(evt.data));
+      ws.onclose = () => setTimeout(connectWs, 1000);
+    }
+
+    fetch("/api/state").then(r => r.json()).then(renderUI);
+    connectWs();
+  </script>
+</body>
+</html>

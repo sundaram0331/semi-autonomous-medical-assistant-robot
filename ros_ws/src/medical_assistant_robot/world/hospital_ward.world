@@ -1,0 +1,55 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <world name="hospital_ward_world">
+    <include>
+      <uri>model://ground_plane</uri>
+    </include>
+    <include>
+      <uri>model://sun</uri>
+    </include>
+
+    <!-- Outer Hospital Perimeter (12m x 8m) -->
+    <model name="north_wall">
+      <static>true</static>
+      <pose>6.0 8.0 1.2 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>12.0 0.2 2.4</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>12.0 0.2 2.4</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="south_wall">
+      <static>true</static>
+      <pose>6.0 0.0 1.2 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>12.0 0.2 2.4</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>12.0 0.2 2.4</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="west_wall">
+      <static>true</static>
+      <pose>0.0 4.0 1.2 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.2 8.0 2.4</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.2 8.0 2.4</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="east_wall">
+      <static>true</static>
+      <pose>12.0 4.0 1.2 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.2 8.0 2.4</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.2 8.0 2.4</size></box></geometry></visual>
+      </link>
+    </model>
+
+    <!-- Corridor Medical Cart Obstacle -->
+    <model name="corridor_cart">
+      <static>true</static>
+      <pose>6.1 4.25 0.45 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.55 0.55 0.9</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.55 0.55 0.9</size></box></geometry></visual>
+      </link>
+    </model>
+  </world>
+</sdf>

@@ -1,0 +1,22 @@
+<launch>
+  <arg name="paused" default="false" />
+  <arg name="gui" default="true" />
+
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(find medical_assistant_robot)/world/hospital_ward.world" />
+    <arg name="paused" value="$(arg paused)" />
+    <arg name="use_sim_time" value="true" />
+    <arg name="gui" value="$(arg gui)" />
+  </include>
+
+  <param name="robot_description" command="$(find xacro)/xacro '$(find medical_assistant_robot)/urdf/medical_robot.urdf.xacro'" />
+
+  <node pkg="robot_state_publisher" type="robot_state_publisher" name="robot_state_publisher" />
+  <node pkg="gazebo_ros" type="spawn_model" name="spawn_medical_robot"
+        args="-urdf -model medbot_01 -x 5.5 -y 6.5 -z 0.05 -param robot_description" />
+
+  <include file="$(find medical_assistant_robot)/launch/robot_bringup.launch">
+    <arg name="use_mock_hardware" value="true" />
+  </include>
+  <include file="$(find medical_assistant_robot)/launch/navigation_slam.launch" />
+</launch>

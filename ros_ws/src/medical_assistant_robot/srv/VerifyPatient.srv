@@ -1,0 +1,6 @@
+string expected_patient_id
+---
+bool matched
+string patient_id
+float32 confidence
+string message

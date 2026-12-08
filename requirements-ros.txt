@@ -1,0 +1,8 @@
+# Additional packages for Ubuntu 20.04 + ROS Noetic hardware/Gazebo deployment
+rospkg>=1.5.0
+catkin_pkg>=0.5.2
+empy==3.3.4
+opencv-contrib-python>=4.8.0
+# Uncomment on Raspberry Pi GPIO host:
+# RPi.GPIO>=0.7.1
+# gpiozero>=2.0

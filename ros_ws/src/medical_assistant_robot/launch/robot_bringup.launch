@@ -1,0 +1,15 @@
+<launch>
+  <arg name="use_mock_hardware" default="false" />
+  <arg name="serial_port" default="/dev/ttyUSB0" />
+
+  <rosparam command="load" file="$(find medical_assistant_robot)/../../../config/robot_params.yaml" />
+  <param name="hardware/use_mock_hardware" value="$(arg use_mock_hardware)" />
+  <param name="hardware/serial_port" value="$(arg serial_port)" />
+
+  <node pkg="medical_assistant_robot" type="master_coordinator_node.py" name="master_coordinator_node" output="screen" />
+  <node pkg="medical_assistant_robot" type="navigation_node.py" name="navigation_node" output="screen" />
+  <node pkg="medical_assistant_robot" type="motor_driver_node.py" name="motor_driver_node" output="screen" />
+  <node pkg="medical_assistant_robot" type="face_recognition_node.py" name="face_recognition_node" output="screen" />
+  <node pkg="medical_assistant_robot" type="vitals_monitor_node.py" name="vitals_monitor_node" output="screen" />
+  <node pkg="medical_assistant_robot" type="medicine_dispenser_node.py" name="medicine_dispenser_node" output="screen" />
+</launch>

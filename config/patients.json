@@ -1,0 +1,42 @@
+[
+  {
+    "patient_id": "P101",
+    "name": "Aarav Sharma",
+    "ward": "ward_a",
+    "medicine": "Paracetamol 500mg",
+    "dosage": "1 tablet after meal",
+    "slot_id": "slot_1",
+    "schedule_times": ["08:00", "14:00", "20:00"],
+    "notes": "Post-op mild fever management"
+  },
+  {
+    "patient_id": "P102",
+    "name": "Priya Nair",
+    "ward": "ward_b",
+    "medicine": "Amoxicillin 250mg",
+    "dosage": "1 capsule every 8h",
+    "slot_id": "slot_2",
+    "schedule_times": ["09:00", "17:00"],
+    "notes": "Monitor temperature before dispensing"
+  },
+  {
+    "patient_id": "P103",
+    "name": "Karthik Subramanian",
+    "ward": "ward_c",
+    "medicine": "Metoprolol 25mg",
+    "dosage": "1 tablet daily",
+    "slot_id": "slot_3",
+    "schedule_times": ["08:30"],
+    "notes": "Hold and alert nurse if heart rate < 55 BPM"
+  },
+  {
+    "patient_id": "P104",
+    "name": "Meera Krishnan",
+    "ward": "icu",
+    "medicine": "Azithromycin 500mg",
+    "dosage": "1 tablet once daily",
+    "slot_id": "slot_4",
+    "schedule_times": ["10:00"],
+    "notes": "ICU isolation wing; require strict facial verification"
+  }
+]

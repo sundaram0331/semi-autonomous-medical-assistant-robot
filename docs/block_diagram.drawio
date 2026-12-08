@@ -1,0 +1,86 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram name="ROS Medical Assistant Robot">
+    <mxGraphModel>
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="10" value="Mobile App&#10;(Facial Recognition)" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="20" width="160" height="60" as_="geometry"/>
+        </mxCell>
+        <mxCell id="11" value="Camera &amp; Face Detection" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="120" width="160" height="60" as_="geometry"/>
+        </mxCell>
+        <mxCell id="12" value="Patient Identification" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="220" width="160" height="60" as_="geometry"/>
+        </mxCell>
+        <mxCell id="13" value="ROS Master Node" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="220" width="160" height="60" as_="geometry"/>
+        </mxCell>
+        <mxCell id="14" value="Vitals Sensors&#10;(Temp + Heart Rate)" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="320" width="160" height="60" as_="geometry"/>
+        </mxCell>
+        <mxCell id="15" value="Vitals Processing Unit" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="420" width="160" height="60" as_="geometry"/>
+        </mxCell>
+        <mxCell id="16" value="Alert System" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="520" width="160" height="60" as_="geometry"/>
+        </mxCell>
+        <mxCell id="17" value="Navigation System" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="500" y="120" width="160" height="60" as_="geometry"/>
+        </mxCell>
+        <mxCell id="18" value="SLAM + Obstacle Avoidance" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="500" y="220" width="160" height="60" as_="geometry"/>
+        </mxCell>
+        <mxCell id="19" value="Motor Driver" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="500" y="320" width="160" height="60" as_="geometry"/>
+        </mxCell>
+        <mxCell id="20" value="Motors &amp; Wheels" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="500" y="420" width="160" height="60" as_="geometry"/>
+        </mxCell>
+        <mxCell id="21" value="Medicine Dispenser Unit" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="320" width="160" height="60" as_="geometry"/>
+        </mxCell>
+        <mxCell id="22" value="Delivery Confirmation" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="420" width="160" height="60" as_="geometry"/>
+        </mxCell>
+        <mxCell id="e1" style="endArrow=block;" edge="1" parent="1" source="10" target="11">
+          <mxGeometry relative="1" as_="geometry"/>
+        </mxCell>
+        <mxCell id="e2" style="endArrow=block;" edge="1" parent="1" source="11" target="12">
+          <mxGeometry relative="1" as_="geometry"/>
+        </mxCell>
+        <mxCell id="e3" style="endArrow=block;" edge="1" parent="1" source="12" target="13">
+          <mxGeometry relative="1" as_="geometry"/>
+        </mxCell>
+        <mxCell id="e4" style="endArrow=block;" edge="1" parent="1" source="13" target="14">
+          <mxGeometry relative="1" as_="geometry"/>
+        </mxCell>
+        <mxCell id="e5" style="endArrow=block;" edge="1" parent="1" source="14" target="15">
+          <mxGeometry relative="1" as_="geometry"/>
+        </mxCell>
+        <mxCell id="e6" style="endArrow=block;" edge="1" parent="1" source="15" target="16">
+          <mxGeometry relative="1" as_="geometry"/>
+        </mxCell>
+        <mxCell id="e7" style="endArrow=block;" edge="1" parent="1" source="13" target="17">
+          <mxGeometry relative="1" as_="geometry"/>
+        </mxCell>
+        <mxCell id="e8" style="endArrow=block;" edge="1" parent="1" source="17" target="18">
+          <mxGeometry relative="1" as_="geometry"/>
+        </mxCell>
+        <mxCell id="e9" style="endArrow=block;" edge="1" parent="1" source="18" target="19">
+          <mxGeometry relative="1" as_="geometry"/>
+        </mxCell>
+        <mxCell id="e10" style="endArrow=block;" edge="1" parent="1" source="19" target="20">
+          <mxGeometry relative="1" as_="geometry"/>
+        </mxCell>
+        <mxCell id="e11" style="endArrow=block;" edge="1" parent="1" source="13" target="21">
+          <mxGeometry relative="1" as_="geometry"/>
+        </mxCell>
+        <mxCell id="e12" style="endArrow=block;" edge="1" parent="1" source="21" target="22">
+          <mxGeometry relative="1" as_="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
